@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOCUS — Developer Handoff Brief</title>
+<meta name="description" content="Vision, design language, references and build order for LOCUS v2.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --canvas:#fffcf8; --card:#ffffff; --ink:#1a1410; --sidebar:#1a1428;
+    --muted:#78716c; --dim:#a89880; --amber:#f59e0b; --gold:#fbbf24;
+    --amber-text:#b45309; --indigo:#6366f1; --success:#22c55e; --danger:#dc2626;
+    --line:rgba(0,0,0,0.07); --line-2:rgba(0,0,0,0.12); --core:#ea8a0a;
+    --heading:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif;
+    --body:'Inter',ui-sans-serif,system-ui,sans-serif;
+    --maxw:1080px;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; padding:0; }
+  body { background:var(--canvas); color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.7; -webkit-font-smoothing:antialiased; }
+  h1,h2,h3,h4 { font-family:var(--heading); font-weight:800; letter-spacing:-0.025em; line-height:1.1; text-wrap:balance; margin:0; }
+  p { margin:0; }
+  a { color:var(--amber-text); text-decoration:none; }
+  a:focus-visible { outline:2px solid var(--amber); outline-offset:3px; border-radius:4px; }
+  .wrap { max-width:var(--maxw); margin:0 auto; padding:0 28px; }
+  .eyebrow { font-size:11.5px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--dim); }
+  .amber-eyebrow { color:var(--amber-text); }
+  section { padding:72px 0; border-top:1px solid var(--line); }
+  .sec-head { margin-bottom:32px; }
+  .sec-head h2 { font-size:clamp(26px,3.4vw,38px); border-bottom:2px solid var(--ink); padding-bottom:16px; }
+  .sec-head .kicker { margin-top:14px; color:var(--muted); max-width:62ch; }
+  .hero { position:relative; overflow:hidden; border-top:none; padding:96px 0 84px; text-align:center; }
+  .sun-stage { position:relative; height:190px; display:flex; align-items:flex-end; justify-content:center; }
+  .sun { position:relative; width:168px; height:168px; }
+  .sun-core { position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle at 50% 42%, #fdba4d 0%, var(--core) 55%, #d97706 100%); }
+  .sun-halo { position:absolute; inset:-96px; border-radius:50%; background:radial-gradient(circle, rgba(253,224,171,.55) 0%, rgba(251,191,36,.18) 45%, transparent 72%); animation:breathe 6s ease-in-out infinite; }
+  .sun-shimmer { position:absolute; inset:-34px; border-radius:50%; background:radial-gradient(circle, rgba(255,244,214,.5), transparent 60%); animation:breathe 4.2s ease-in-out infinite reverse; }
+  .horizon { position:absolute; left:0; right:0; bottom:0; height:1px; background:linear-gradient(90deg,transparent,var(--amber) 35%,var(--gold) 50%,var(--amber) 65%,transparent); }
+  @keyframes breathe { 0%,100%{opacity:.78;transform:scale(1);} 50%{opacity:1;transform:scale(1.06);} }
+  @media (prefers-reduced-motion:reduce) { .sun-halo,.sun-shimmer{animation:none;} }
+  .wordmark { font-family:var(--heading); font-weight:800; font-size:19px; letter-spacing:-0.02em; }
+  .wordmark b { color:var(--amber); }
+  .hero h1 { font-size:clamp(38px,6vw,68px); margin:22px 0 20px; }
+  .hero h1 .lit { color:var(--amber); }
+  .hero .lede { font-size:clamp(17px,2vw,20px); color:var(--muted); max-width:60ch; margin:0 auto; }
+  .hero-cta { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:34px; }
+  .btn { display:inline-flex; align-items:center; gap:8px; font-family:var(--body); font-weight:600; font-size:15px; padding:13px 22px; border-radius:11px; border:1px solid transparent; cursor:pointer; transition:transform .1s ease, background .15s ease; text-decoration:none; }
+  .btn:active { transform:scale(.95); }
+  .btn-primary { background:var(--amber); color:#231505; }
+  .btn-primary:hover { background:var(--gold); }
+  .btn-ghost { background:transparent; color:var(--muted); border-color:var(--line-2); }
+  .btn-ghost:hover { color:var(--ink); }
+  .btn-sec { background:rgba(245,158,11,.09); color:var(--amber-text); border-color:rgba(245,158,11,.3); }
+  .grid { display:grid; gap:16px; }
+  .g2 { grid-template-columns:repeat(2,1fr); }
+  .g3 { grid-template-columns:repeat(3,1fr); }
+  @media (max-width:760px) { .g2,.g3 { grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; }
+  .card h3 { font-size:18px; margin-bottom:8px; }
+  .card p { color:var(--muted); font-size:14.5px; }
+  .card.northstar { border-left:3px solid var(--amber); background:rgba(245,158,11,.05); border-radius:0 14px 14px 0; }
+  ul.clean { margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:10px; }
+  ul.clean li { display:flex; gap:10px; font-size:14.5px; color:var(--muted); }
+  ul.clean li b { color:var(--ink); font-weight:600; }
+  .tick { color:var(--success); font-weight:800; flex:none; }
+  .no { color:var(--danger); font-weight:800; flex:none; }
+  code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.86em; background:rgba(0,0,0,.045); padding:1px 6px; border-radius:5px; }
+  .flow { overflow-x:auto; padding-bottom:8px; }
+  .flow-row { display:flex; align-items:stretch; gap:10px; min-width:min-content; }
+  .node { background:var(--card); border:1px solid var(--line-2); border-radius:12px; padding:12px 16px; min-width:132px; display:flex; flex-direction:column; gap:3px; justify-content:center; }
+  .node .n-t { font-family:var(--heading); font-weight:700; font-size:14px; }
+  .node .n-s { font-size:11.5px; color:var(--dim); }
+  .node.on { border-color:rgba(34,197,94,.4); background:rgba(34,197,94,.05); }
+  .node.plan { border-style:dashed; }
+  .node.hub { border-color:rgba(245,158,11,.35); background:rgba(245,158,11,.06); }
+  .arrow { align-self:center; color:var(--dim); font-size:20px; flex:none; }
+  .stack { display:flex; flex-direction:column; gap:8px; }
+  .flow-label { font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--dim); margin:22px 0 12px; }
+  .status-key { display:flex; gap:18px; flex-wrap:wrap; margin-top:16px; font-size:12.5px; color:var(--muted); }
+  .status-key span { display:inline-flex; align-items:center; gap:7px; }
+  .dot { width:10px; height:10px; border-radius:50%; flex:none; }
+  .dot.g { background:var(--success); }
+  .dot.p { border:1.5px dashed var(--dim); }
+  .swatches { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+  .sw { border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--card); }
+  .sw .chip { height:62px; }
+  .sw .meta { padding:10px 12px; }
+  .sw .meta .role { font-size:12.5px; font-weight:600; }
+  .sw .meta .hex { font-size:11.5px; color:var(--dim); font-variant-numeric:tabular-nums; text-transform:uppercase; }
+  .type-row { display:flex; align-items:baseline; gap:18px; padding:14px 0; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .type-row:last-child { border-bottom:none; }
+  .type-row .sample { font-family:var(--heading); }
+  .type-row .spec { font-size:12px; color:var(--dim); font-variant-numeric:tabular-nums; margin-left:auto; }
+  .pill-set { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .pill { display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; padding:4px 11px; border-radius:999px; }
+  .cat-clinical { background:rgba(225,29,72,.08); color:#be123c; }
+  .cat-research { background:rgba(99,102,241,.08); color:#4f46e5; }
+  .cat-shadow { background:rgba(14,165,233,.08); color:#0284c7; }
+  .cat-volunteer { background:rgba(236,72,153,.08); color:#db2777; }
+  .cat-fellowship { background:rgba(139,92,246,.08); color:#7c3aed; }
+  .cat-cert { background:rgba(20,184,166,.08); color:#0f766e; }
+  .cat-x { background:linear-gradient(100deg,rgba(225,29,72,.1),rgba(245,158,11,.1) 25%,rgba(34,197,94,.1) 50%,rgba(14,165,233,.1) 75%,rgba(139,92,246,.1)); color:var(--ink); }
+  .st { border:1px solid; }
+  .st i { width:6px; height:6px; border-radius:50%; }
+  .st-open { color:#16a34a; background:rgba(34,197,94,.08); border-color:rgba(34,197,94,.22); }
+  .st-open i { background:var(--success); }
+  .st-inq { color:var(--amber-text); background:rgba(245,158,11,.08); border-color:rgba(245,158,11,.25); }
+  .st-inq i { background:var(--amber); }
+  .st-season { color:#4f46e5; background:rgba(99,102,241,.08); border-color:rgba(99,102,241,.22); }
+  .st-season i { background:var(--indigo); }
+  .field { position:relative; max-width:320px; }
+  .field input { width:100%; padding:18px 14px 6px; font-family:var(--body); font-size:15px; color:var(--ink); background:var(--card); border:1px solid var(--line-2); border-radius:11px; outline:none; transition:border-color .15s ease, box-shadow .15s ease; }
+  .field input:focus { border-color:var(--amber); box-shadow:0 0 0 3px rgba(245,158,11,.12); }
+  .field label { position:absolute; left:14px; top:15px; font-size:15px; color:var(--dim); pointer-events:none; transform-origin:left top; transition:transform .15s ease, color .15s ease; }
+  .field input:focus + label, .field input:not(:placeholder-shown) + label { transform:translateY(-9px) scale(.72); font-weight:600; color:var(--muted); }
+  .field input::placeholder { color:transparent; }
+  .tbl-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:12px; }
+  table.mo { width:100%; border-collapse:collapse; font-size:14px; min-width:560px; }
+  table.mo th, table.mo td { text-align:left; padding:11px 16px; border-bottom:1px solid var(--line); vertical-align:top; }
+  table.mo th { font-family:var(--body); font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--dim); }
+  table.mo tr:last-child td { border-bottom:none; }
+  table.mo td:first-child { font-weight:600; white-space:nowrap; }
+  table.mo td:last-child { color:var(--muted); }
+  .ref { display:flex; gap:14px; align-items:flex-start; }
+  .ref .ref-mk { font-family:var(--heading); font-weight:800; font-size:13px; color:var(--amber-text); flex:none; width:96px; padding-top:2px; }
+  .ref .ref-body h4 { font-size:15px; margin-bottom:2px; }
+  .ref .ref-body p { font-size:13.5px; color:var(--muted); }
+  .ref .ref-body a { font-size:13px; }
+  .steps { display:flex; flex-direction:column; gap:2px; }
+  .step { display:grid; grid-template-columns:44px 1fr; gap:16px; padding:16px 0; border-bottom:1px solid var(--line); align-items:start; }
+  .step:last-child { border-bottom:none; }
+  .step .s-n { font-family:var(--heading); font-weight:800; font-size:26px; color:var(--dim); }
+  .step .s-b h4 { font-size:16px; margin-bottom:3px; }
+  .step .s-b p { font-size:14px; color:var(--muted); }
+  .done-tag { display:inline-block; font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:2px 8px; border-radius:999px; background:rgba(34,197,94,.1); color:#16a34a; margin-left:8px; }
+  .plan-tag { display:inline-block; font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:2px 8px; border-radius:999px; background:rgba(0,0,0,.05); color:var(--muted); margin-left:8px; }
+  footer.doc-foot { border-top:2px solid var(--ink); padding:40px 0 64px; }
+  footer.doc-foot p { color:var(--dim); font-size:13px; }
+  .callout { background:var(--sidebar); color:#fff; border-radius:16px; padding:28px 30px; }
+  .callout h3 { color:#fff; font-size:20px; margin-bottom:8px; }
+  .callout p { color:rgba(255,255,255,.72); font-size:14.5px; }
+  .callout code { background:rgba(255,255,255,.1); color:var(--gold); }
+  .callout .amber-eyebrow { color:var(--gold); }
+</style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="wrap">
+      <div class="sun-stage">
+        <div class="sun">
+          <div class="sun-halo"></div>
+          <div class="sun-shimmer"></div>
+          <div class="sun-core"></div>
+        </div>
+        <div class="horizon"></div>
+      </div>
+      <p class="wordmark" style="margin-top:26px">LO<b>CUS</b></p>
+      <p class="eyebrow amber-eyebrow" style="margin-top:14px">Developer Handoff · Build Brief</p>
+      <h1>Build the pre-med's most trusted <span class="lit">Monday morning</span>.</h1>
+      <p class="lede">Everything you need to build LOCUS from zero context — the vision, the person you're building for, the design language down to the hex, and the exact order to build in. Read this once before you open the code.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="https://aniket-t.github.io/locus-demo/" target="_blank" rel="noopener">Open the live demo →</a>
+        <a class="btn btn-ghost" href="sections.html">Read the section specs</a>
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow amber-eyebrow">Start here</p>
+        <h2>The 60-second briefing</h2>
+        <p class="kicker">If you read nothing else, read this. LOCUS is a web app for UGA pre-med students to discover, save, and track hyper-local clinical and research opportunities — and to see their own progress build week over week.</p>
+      </div>
+      <div class="grid g3">
+        <div class="card">
+          <h3>The promise</h3>
+          <p>Five personalized opportunities, every Monday — ranked for the student's profile, verified <em>actually open right now</em>, and within reach of campus. No dead links, no closed application windows.</p>
+        </div>
+        <div class="card">
+          <h3>Who it's for</h3>
+          <p>A UGA pre-med: ambitious, time-starved, and quietly anxious that they're missing something everyone else knows about. They don't want a job board. They want a guide.</p>
+        </div>
+        <div class="card">
+          <h3>Why it wins</h3>
+          <p>Trust. A recommendation pointing at a closed window is worse than none — it burns the credibility that is the entire moat. Freshness is a feature, not a detail.</p>
+        </div>
+      </div>
+      <div class="card northstar" style="margin-top:16px">
+        <p class="eyebrow amber-eyebrow" style="margin-bottom:6px">The north-star feeling</p>
+        <p style="color:var(--ink); font-size:16px"><b>The student should feel taken care of.</b> Everything they need is already there, structured, with no holes to discover — deadlines visible up front, contact info one tap away, nothing that dead-ends. Reliable, week after week. Every design decision serves that feeling.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow amber-eyebrow">Before you read a line of spec</p>
+        <h2>See it working</h2>
+        <p class="kicker">Click through these before building — they'll teach you more in five minutes than the spec will in an hour.</p>
+      </div>
+      <div class="grid g3">
+        <a class="card" href="https://aniket-t.github.io/locus-demo/" target="_blank" rel="noopener" style="display:block">
+          <h3>The live demo →</h3>
+          <p>The real, working app as built so far. Do the onboarding, get your own five picks, open a detail drawer, log some hours. Runs entirely in your browser.</p>
+        </a>
+        <a class="card" href="sections.html" style="display:block">
+          <h3>The section specs →</h3>
+          <p>Behavior and content for each section: the account gate, the intake questions, the hours format, and the voice-prompted takeaway question bank.</p>
+        </a>
+        <div class="card">
+          <h3>The codebase</h3>
+          <p>You'll receive the full repo. Its front door is <code>plans/README.md</code> — the ordered build guide. This brief sits on top of it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow amber-eyebrow">The shape of the thing</p>
+        <h2>How the product fits together</h2>
+        <p class="kicker">Two flows to hold in your head: how a student moves through the app, and how a raw opportunity database becomes five trustworthy picks.</p>
+      </div>
+
+      <p class="flow-label">The funnel — how a student moves through it</p>
+      <div class="flow">
+        <div class="flow-row">
+          <div class="node"><span class="n-t">Landing /</span><span class="n-s">Sunrise hero</span></div>
+          <span class="arrow">→</span>
+          <div class="node hub"><span class="n-t">Account</span><span class="n-s">sign in / create</span></div>
+          <span class="arrow">→</span>
+          <div class="stack">
+            <div class="node on"><span class="n-t">Hours &amp; Takeaways</span><span class="n-s">works immediately</span></div>
+            <div class="node on"><span class="n-t">Opportunities</span><span class="n-s">asks match-profile once</span></div>
+            <div class="node plan"><span class="n-t">The Path</span><span class="n-s">milestones</span></div>
+            <div class="node plan"><span class="n-t">Timeline Radar</span><span class="n-s">deadlines</span></div>
+            <div class="node plan"><span class="n-t">Profile page</span><span class="n-s">summary</span></div>
+          </div>
+        </div>
+      </div>
+
+      <p class="flow-label" style="margin-top:34px">The engine — how a database becomes five picks</p>
+      <div class="flow">
+        <div class="flow-row">
+          <div class="node"><span class="n-t">~145 opps</span><span class="n-s">curated + discovered</span></div>
+          <span class="arrow">→</span>
+          <div class="node hub"><span class="n-t">Freshness gate</span><span class="n-s">is it open <em>today</em>?</span></div>
+          <span class="arrow">→</span>
+          <div class="node"><span class="n-t">Scoring</span><span class="n-s">vs. this profile</span></div>
+          <span class="arrow">→</span>
+          <div class="node"><span class="n-t">Selection</span><span class="n-s">diverse, actionable</span></div>
+          <span class="arrow">→</span>
+          <div class="node on"><span class="n-t">Top 5 + plan-ahead</span><span class="n-s">what you see</span></div>
+        </div>
+      </div>
+
+      <div class="status-key">
+        <span><span class="dot g"></span> Built &amp; verified</span>
+        <span><span class="dot p"></span> Planned (spec + plan written, not yet built)</span>
+      </div>
+
+      <div class="card" style="margin-top:24px">
+        <p style="font-size:14.5px; color:var(--muted)"><b style="color:var(--ink)">The one architectural idea that matters:</b> every data function returns a Promise, even where it's reading a local file today. That's the API seam. When the real backend arrives, only the inside of <code>lib/data/</code> changes — no component moves. Build against it; never let a component read raw data or <code>localStorage</code> directly.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow amber-eyebrow">The look, made literal</p>
+        <h2>The design language</h2>
+        <p class="kicker">This whole page is rendered in it — same tokens, same rules, so you're reading a live specimen. The single idea: warm, calm, and flat, with the sun as the only thing allowed to glow. Amber is the <em>only</em> saturated accent.</p>
+      </div>
+
+      <h3 style="font-size:16px; margin-bottom:14px">Palette</h3>
+      <div class="swatches">
+        <div class="sw"><div class="chip" style="background:#fffcf8; border-bottom:1px solid var(--line)"></div><div class="meta"><div class="role">Canvas</div><div class="hex">#FFFCF8</div></div></div>
+        <div class="sw"><div class="chip" style="background:#ffffff; border-bottom:1px solid var(--line)"></div><div class="meta"><div class="role">Card surface</div><div class="hex">#FFFFFF</div></div></div>
+        <div class="sw"><div class="chip" style="background:#1a1428"></div><div class="meta"><div class="role">Sidebar</div><div class="hex">#1A1428</div></div></div>
+        <div class="sw"><div class="chip" style="background:#f59e0b"></div><div class="meta"><div class="role">Amber (accent)</div><div class="hex">#F59E0B</div></div></div>
+        <div class="sw"><div class="chip" style="background:#fbbf24"></div><div class="meta"><div class="role">Gold</div><div class="hex">#FBBF24</div></div></div>
+        <div class="sw"><div class="chip" style="background:#6366f1"></div><div class="meta"><div class="role">Indigo (secondary)</div><div class="hex">#6366F1</div></div></div>
+        <div class="sw"><div class="chip" style="background:#1a1410"></div><div class="meta"><div class="role">Text primary</div><div class="hex">#1A1410</div></div></div>
+        <div class="sw"><div class="chip" style="background:#78716c"></div><div class="meta"><div class="role">Text muted</div><div class="hex">#78716C</div></div></div>
+        <div class="sw"><div class="chip" style="background:#a89880"></div><div class="meta"><div class="role">Text dim / labels</div><div class="hex">#A89880</div></div></div>
+        <div class="sw"><div class="chip" style="background:#b45309"></div><div class="meta"><div class="role">Amber-as-text*</div><div class="hex">#B45309</div></div></div>
+      </div>
+      <p style="font-size:12.5px; color:var(--dim); margin-top:10px">*Raw amber fails contrast as text on white — darken to #B45309. Bright amber is for fills, borders, and the dark sidebar only.</p>
+
+      <h3 style="font-size:16px; margin:34px 0 6px">Typography</h3>
+      <p style="font-size:13.5px; color:var(--muted); margin-bottom:8px"><b>Plus Jakarta Sans</b> headings (700–800, tight tracking) · <b>Inter</b> body (16px, 1.7 line-height). Rounded, premium, alive — never a luxury serif, never decorative type.</p>
+      <div class="card">
+        <div class="type-row"><span class="sample" style="font-size:34px; font-weight:800; letter-spacing:-.03em">This week's five</span><span class="spec">Jakarta · 800 · −.03em</span></div>
+        <div class="type-row"><span class="sample" style="font-size:22px; font-weight:700; letter-spacing:-.02em">ECHO Free Clinic — Scribe</span><span class="spec">Jakarta · 700 · −.02em</span></div>
+        <div class="type-row"><span style="font-family:var(--body); font-size:16px; line-height:1.7; color:var(--muted)">Body copy runs in Inter at sixteen pixels with generous line height, so a paragraph of reasoning reads calmly rather than cramming.</span><span class="spec">Inter · 400 · 16/1.7</span></div>
+        <div class="type-row"><span class="eyebrow">Week of July 13 · curated for you</span><span class="spec">Inter · 700 · .14em · caps</span></div>
+      </div>
+
+      <div class="grid g2" style="margin-top:34px">
+        <div>
+          <h3 style="font-size:16px; margin-bottom:14px">Buttons</h3>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:14px">10–12px radius, flat fill, a real <em>physical</em> press: <code>scale(0.95)</code> on down. Copy is transactional — the label says what just happened.</p>
+          <div class="pill-set" style="gap:10px">
+            <button class="btn btn-primary">Save Opportunity</button>
+            <button class="btn btn-sec">Saved ✓</button>
+            <button class="btn btn-ghost">Details →</button>
+          </div>
+        </div>
+        <div>
+          <h3 style="font-size:16px; margin-bottom:14px">Floating labels — mandatory</h3>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:14px">Click into the field. The label rises; the hint never simply vanishes. Every input works this way — a plain input where the placeholder disappears is an amateur pattern here.</p>
+          <div class="field">
+            <input id="demo" type="text" placeholder="Your UGA email" />
+            <label for="demo">Your UGA email</label>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="font-size:16px; margin:34px 0 14px">Category &amp; status colors</h3>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:14px">Each category gets its own light tint (~8% background). Status pills carry a dot and a tint — never a filled block. The one sanctioned rainbow in the whole app is the X-Factor pill.</p>
+      <div class="pill-set" style="margin-bottom:12px">
+        <span class="pill cat-clinical">Clinical</span>
+        <span class="pill cat-research">Research</span>
+        <span class="pill cat-shadow">Shadowing</span>
+        <span class="pill cat-volunteer">Volunteer</span>
+        <span class="pill cat-fellowship">Fellowship</span>
+        <span class="pill cat-cert">Certification</span>
+        <span class="pill cat-x">✦ X-Factor</span>
+      </div>
+      <div class="pill-set">
+        <span class="pill st st-open"><i></i>Open</span>
+        <span class="pill st st-inq"><i></i>Inquire</span>
+        <span class="pill st st-season"><i></i>Seasonal</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow amber-eyebrow">Get these wrong and it stops looking like LOCUS</p>
+        <h2>The rules that make it right</h2>
+      </div>
+      <div class="grid g2">
+        <div class="card">
+          <h3 style="color:#16a34a">Always</h3>
+          <ul class="clean" style="margin-top:12px">
+            <li><span class="tick">✓</span><span><b>Flat.</b> Elevation comes from background difference + a 1px border — never a shadow.</span></li>
+            <li><span class="tick">✓</span><span><b>Floating labels</b> on every input, always.</span></li>
+            <li><span class="tick">✓</span><span><b>Amber only</b> as the saturated accent. Everything else is warm neutral.</span></li>
+            <li><span class="tick">✓</span><span><b>GPU-safe motion</b> — animate <code>transform</code> and <code>opacity</code> only.</span></li>
+            <li><span class="tick">✓</span><span><b>Respect reduced-motion</b> — content fully visible and static when it's on.</span></li>
+            <li><span class="tick">✓</span><span><b>Sidebar-only nav</b>, active item marked by an amber left border.</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--danger)">Never</h3>
+          <ul class="clean" style="margin-top:12px">
+            <li><span class="no">✕</span><span><b>Drop shadows</b> on cards or buttons.</span></li>
+            <li><span class="no">✕</span><span><b>Gradients</b> — two sanctioned exceptions only: the sun's halo, and the X-Factor pill.</span></li>
+            <li><span class="no">✕</span><span><b>Dark mode.</b> Light only. It's part of the identity.</span></li>
+            <li><span class="no">✕</span><span><b>Glassmorphism, parallax, 3D, carousels.</b></span></li>
+            <li><span class="no">✕</span><span><b>Fake numbers.</b> Streaks and progress derive from real logged data, or show nothing.</span></li>
+            <li><span class="no">✕</span><span><b>Vanishing placeholders,</b> luxury serifs, video-game gamification.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow amber-eyebrow">Alive, not busy</p>
+        <h2>Motion inventory</h2>
+        <p class="kicker">The sun is the identity; everything else is a quiet micro-interaction. Motion should feel like warmth, not a spectacle.</p>
+      </div>
+      <div class="tbl-wrap">
+        <table class="mo">
+          <thead><tr><th>Interaction</th><th>Where</th><th>Spec</th></tr></thead>
+          <tbody>
+            <tr><td>Sun rise</td><td>Landing hero</td><td>Scroll-scrubbed rise over 200vh; deep-orange core, pale halo, slow 4–6s breathe. Sits behind text.</td></tr>
+            <tr><td>Word reveal</td><td>Hero headline</td><td>Headline words rise in one after another on load. Hero only.</td></tr>
+            <tr><td>Scroll reveal</td><td>Sections, list rows</td><td>Fade up 28px, 550ms, 60ms stagger between siblings.</td></tr>
+            <tr><td>Button press</td><td>Every button</td><td>scale(0.95) on down, springs back, ~100ms. A real physical press.</td></tr>
+            <tr><td>Card hover</td><td>Featured / X-Factor cards, tiles</td><td>translateY(−2px), 150ms ease-out. No shadow bloom.</td></tr>
+            <tr><td>Drawer slide</td><td>Pick details</td><td>Slides in from the right over a dimmed scrim, 300ms. Esc / click-out closes.</td></tr>
+            <tr><td>Score bar</td><td>Weekly picks</td><td>Amber bar draws in after the row lands, staggered.</td></tr>
+            <tr><td>Route loader</td><td>Every navigation</td><td>3px amber bar fills left-to-right, then fades.</td></tr>
+            <tr><td>Floating label</td><td>All inputs</td><td>Label translateY(−9px) scale(.72), 150ms ease-out.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow amber-eyebrow">Where the taste comes from</p>
+        <h2>The reference universe</h2>
+        <p class="kicker">Two sites are the DNA. The rest are where to go for a fresh motion idea or component pattern — always filtered back through LOCUS's restraint.</p>
+      </div>
+      <div class="grid g2">
+        <div class="card">
+          <p class="eyebrow amber-eyebrow" style="margin-bottom:14px">The DNA — match this altitude</p>
+          <div class="stack" style="gap:18px">
+            <div class="ref"><span class="ref-mk">Linear</span><div class="ref-body"><h4>Density &amp; calm</h4><p>Precise spacing, hairline dividers, restraint as a feature. The bar for "professional, not a dashboard."</p><a href="https://linear.app" target="_blank" rel="noopener">linear.app →</a></div></div>
+            <div class="ref"><span class="ref-mk">Stripe</span><div class="ref-body"><h4>Trust through clarity</h4><p>Warm, confident, every element justified. White space that earns its keep.</p><a href="https://stripe.com" target="_blank" rel="noopener">stripe.com →</a></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <p class="eyebrow amber-eyebrow" style="margin-bottom:14px">The idea wells — borrow, then restrain</p>
+          <div class="stack" style="gap:14px">
+            <div class="ref"><span class="ref-mk">Awwwards</span><div class="ref-body"><p>Motion &amp; layout trends. Take the subtle micro-interactions, leave the WebGL spectacle.</p><a href="https://www.awwwards.com" target="_blank" rel="noopener">awwwards.com →</a></div></div>
+            <div class="ref"><span class="ref-mk">Framer</span><div class="ref-body"><p>Product-site storytelling &amp; scroll structure.</p><a href="https://www.framer.com/stories/" target="_blank" rel="noopener">framer.com/stories →</a></div></div>
+            <div class="ref"><span class="ref-mk">21st.dev</span><div class="ref-body"><p>Crafted React component patterns — heroes, forms, drawers.</p><a href="https://21st.dev" target="_blank" rel="noopener">21st.dev →</a></div></div>
+            <div class="ref"><span class="ref-mk">Motionsites</span><div class="ref-body"><p>Scroll-driven &amp; micro-interaction reference.</p><a href="https://motionsites.ai" target="_blank" rel="noopener">motionsites.ai →</a></div></div>
+            <div class="ref"><span class="ref-mk">Dribbble</span><div class="ref-body"><p>Component &amp; palette mood — exploration, not literal copying.</p><a href="https://dribbble.com" target="_blank" rel="noopener">dribbble.com →</a></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow amber-eyebrow">Non-negotiable, and here's why</p>
+        <h2>Architecture in one screen</h2>
+        <p class="kicker">Next.js 16 · React 19 · Tailwind v4 · shadcn — all with breaking changes from older versions, so check the in-repo docs before writing framework code.</p>
+      </div>
+      <div class="grid g2">
+        <div class="card"><h3 style="font-size:15px">1 · Async data seam</h3><p>Every <code>lib/data/*.ts</code> function returns <code>Promise&lt;T&gt;</code>. This is the API hookup point — swap fixtures for real calls without touching a component.</p></div>
+        <div class="card"><h3 style="font-size:15px">2 · One state owner</h3><p>A single Zustand store is the only thing that touches <code>localStorage</code>. Components read the store, never storage directly.</p></div>
+        <div class="card"><h3 style="font-size:15px">3 · Tokens in one place</h3><p>Tailwind v4 — all design tokens live in the <code>@theme</code> block of <code>globals.css</code>. There is no <code>tailwind.config</code>, and there must not be.</p></div>
+        <div class="card"><h3 style="font-size:15px">4 · Guard at the layout</h3><p>One provider handles the account gate. No per-page auth guards.</p></div>
+      </div>
+      <div class="callout" style="margin-top:16px">
+        <p class="eyebrow amber-eyebrow" style="margin-bottom:8px">What "connect the APIs" means later</p>
+        <h3>The build runs on local fixtures + localStorage — on purpose.</h3>
+        <p>Nothing is blocked on a backend. When it's time to wire real data and real accounts, the seams are already cut: <code>lib/data/</code> is the query layer, the store is the sync point. Build against the seam and the swap is painless.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow amber-eyebrow">Do it in this order</p>
+        <h2>Your first week</h2>
+        <p class="kicker">The repo contains six ranked, self-contained build plans — each with exact files, edge cases, and acceptance criteria. Four are built and verified; two remain.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="s-n">01</span><div class="s-b"><h4>Absorb the vision</h4><p>This brief, then the live demo and the section specs. Get the feeling before the detail.</p></div></div>
+        <div class="step"><span class="s-n">02</span><div class="s-b"><h4>Read the design source of truth</h4><p><code>design-references/specs/v2-design-spec.md</code> — every visual decision with exact values and a dated log of what's decided vs. open.</p></div></div>
+        <div class="step"><span class="s-n">03</span><div class="s-b"><h4>Open the build guide</h4><p><code>plans/README.md</code> — the ordered entry point, then the six <code>plans/*.md</code> in rank order. Each plan's acceptance checklist is the definition of done.</p></div></div>
+        <div class="step"><span class="s-n">04</span><div class="s-b"><h4>Know what's already done</h4><p>Real engine data <span class="done-tag">Built</span> · warm-light theme <span class="done-tag">Built</span> · weekly-five page + drawer <span class="done-tag">Built</span> · hours &amp; streak <span class="done-tag">Built</span></p></div></div>
+        <div class="step"><span class="s-n">05</span><div class="s-b"><h4>Build what remains</h4><p>Account gate + landing hero + the intake <span class="plan-tag">Planned</span> · voice takeaways <span class="plan-tag">Planned</span> · The Path, Timeline Radar, Profile page <span class="plan-tag">Planned</span></p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="doc-foot">
+    <div class="wrap">
+      <p style="font-size:15px; color:var(--muted); margin-bottom:8px"><b style="color:var(--ink); font-family:var(--heading); font-weight:800">LOCUS</b> — Developer Handoff Brief · v2 direction</p>
+      <p>Design source of truth: <code>design-references/specs/v2-design-spec.md</code> · Build order: <code>plans/README.md</code> · Section behavior: <a href="sections.html">section specs</a>. If it's not written there, it isn't decided yet — ask.</p>
+    </div>
+  </footer>
+
+</body>
+</html>

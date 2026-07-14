@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOCUS — Section Specs v2</title>
+<meta name="description" content="Hero, Opportunity Tracker intake, and Hours + voice-prompted takeaways.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --canvas:#fffcf8; --card:#ffffff; --ink:#1a1410; --sidebar:#1a1428;
+    --muted:#78716c; --dim:#a89880; --amber:#f59e0b; --gold:#fbbf24;
+    --amber-text:#b45309; --indigo:#6366f1; --success:#22c55e; --danger:#dc2626;
+    --line:rgba(0,0,0,0.07); --line2:rgba(0,0,0,0.12);
+    --heading:'Plus Jakarta Sans',ui-sans-serif,system-ui,sans-serif;
+    --body:'Inter',ui-sans-serif,system-ui,sans-serif;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; padding:0; }
+  body { background:var(--canvas); color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.7; -webkit-font-smoothing:antialiased; }
+  h1,h2,h3,h4 { font-family:var(--heading); font-weight:800; letter-spacing:-0.025em; line-height:1.15; text-wrap:balance; margin:0; }
+  p { margin:0; }
+  code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.86em; background:rgba(0,0,0,0.045); padding:1px 6px; border-radius:5px; }
+  a { color:var(--amber-text); }
+  .wrap { max-width:820px; margin:0 auto; padding:0 26px; }
+  .eyebrow { font-size:11.5px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--dim); }
+  .amber { color:var(--amber-text); }
+  .topnav { border-bottom:1px solid var(--line); }
+  .topnav .wrap { display:flex; align-items:center; justify-content:space-between; padding-top:18px; padding-bottom:18px; }
+  .topnav .wm { font-family:var(--heading); font-weight:800; font-size:16px; letter-spacing:-.02em; }
+  .topnav .wm b { color:var(--amber); }
+  .topnav a { font-size:13px; font-weight:600; }
+  header.top { padding:60px 0 30px; text-align:center; }
+  header.top h1 { font-size:clamp(30px,5vw,44px); margin:12px 0 12px; }
+  header.top p.sub { color:var(--muted); max-width:60ch; margin:0 auto; font-size:16.5px; }
+  .status-line { margin-top:16px; font-size:12.5px; color:var(--dim); }
+  section { padding:40px 0; border-top:1px solid var(--line); }
+  section > .wrap > h2 { font-size:clamp(22px,3vw,30px); border-bottom:2px solid var(--ink); padding-bottom:12px; margin-bottom:6px; }
+  section > .wrap > .lead { color:var(--muted); margin:14px 0 22px; }
+  h3.sub { font-size:18px; margin:26px 0 10px; }
+  p.body { color:var(--muted); }
+  ul { margin:12px 0; padding-left:0; list-style:none; display:flex; flex-direction:column; gap:9px; }
+  ul li { display:flex; gap:10px; color:var(--muted); font-size:15px; }
+  ul li b { color:var(--ink); font-weight:600; }
+  .bullet { color:var(--amber); font-weight:800; flex:none; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px 22px; margin:14px 0; }
+  .card.warn { border-left:3px solid var(--amber); background:rgba(245,158,11,0.05); border-radius:0 14px 14px 0; }
+  .card h4 { font-size:15.5px; margin-bottom:6px; }
+  .card p { font-size:14.5px; color:var(--muted); }
+  .tbl-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:12px; margin:14px 0; }
+  table { width:100%; border-collapse:collapse; font-size:14px; min-width:520px; }
+  th,td { text-align:left; padding:11px 15px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:11px; font-weight:700; letter-spacing:0.09em; text-transform:uppercase; color:var(--dim); }
+  tr:last-child td { border-bottom:none; }
+  td:first-child { font-weight:600; white-space:nowrap; color:var(--ink); }
+  td.q { font-weight:400; color:var(--ink); white-space:normal; }
+  .pill { display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; padding:3px 11px; border-radius:999px; }
+  .c-clinical { background:rgba(225,29,72,.08); color:#be123c; }
+  .c-shadow { background:rgba(14,165,233,.08); color:#0284c7; }
+  .c-vol { background:rgba(236,72,153,.08); color:#db2777; }
+  .c-research { background:rgba(99,102,241,.08); color:#4f46e5; }
+  .c-lead { background:rgba(139,92,246,.08); color:#7c3aed; }
+  .c-week { background:rgba(245,158,11,.1); color:var(--amber-text); }
+  .qbank { border:1px solid var(--line); border-radius:14px; overflow:hidden; margin:14px 0; }
+  .qgroup { padding:16px 20px; border-bottom:1px solid var(--line); }
+  .qgroup:last-child { border-bottom:none; }
+  .qgroup .qs { margin-top:10px; display:flex; flex-direction:column; gap:8px; }
+  .qgroup .qs div { font-size:14.5px; color:var(--ink); padding-left:14px; border-left:2px solid var(--line2); }
+  .flow { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:16px 0; }
+  .node { background:var(--card); border:1px solid var(--line2); border-radius:11px; padding:9px 14px; font-size:13px; }
+  .node b { font-family:var(--heading); font-weight:700; }
+  .node.hub { border-color:rgba(245,158,11,.35); background:rgba(245,158,11,.06); }
+  .node.on { border-color:rgba(34,197,94,.4); background:rgba(34,197,94,.05); }
+  .ar { color:var(--dim); font-size:18px; }
+  .tag { display:inline-block; font-size:10.5px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; padding:2px 9px; border-radius:999px; margin-left:6px; }
+  .tag.ok { background:rgba(34,197,94,.12); color:#16a34a; }
+  .tag.open { background:rgba(0,0,0,.05); color:var(--muted); }
+  footer { border-top:2px solid var(--ink); padding:32px 0 60px; }
+  footer p { font-size:13px; color:var(--dim); }
+</style>
+</head>
+<body>
+  <nav class="topnav">
+    <div class="wrap">
+      <span class="wm">LO<b>CUS</b></span>
+      <a href="brief.html">← Developer brief</a>
+    </div>
+  </nav>
+
+  <header class="top">
+    <div class="wrap">
+      <p class="eyebrow amber">Section Specs · v2</p>
+      <h1>Hero · Opportunity Tracker · Hours &amp; Takeaways</h1>
+      <p class="sub">What the user sees, what we ask them, and why. The product layer on top of the visual language.</p>
+      <p class="status-line">Decisions resolved 2026-07-12 · companion to the design spec + build plans</p>
+    </div>
+  </header>
+
+  <section>
+    <div class="wrap">
+      <h2>The core idea — two separate gates</h2>
+      <p class="lead">Keeping these apart <em>is</em> the architecture. One is identity; the other is matching.</p>
+      <div class="flow">
+        <span class="node"><b>Landing</b> · public hero</span>
+        <span class="ar">→</span>
+        <span class="node hub"><b>Account</b> · sign in / create</span>
+        <span class="ar">→</span>
+        <span class="node on"><b>Hours</b> · works now</span>
+        <span class="node"><b>Opportunities</b> · asks match-profile once</span>
+      </div>
+      <div class="card">
+        <h4>1 · Account — the front gate</h4>
+        <p>Nobody accesses anything until they sign in or create an account. The hero is the public page; "Get Started" creates the account. Applies to Hours too — no anonymous use.</p>
+      </div>
+      <div class="card">
+        <h4>2 · Match-profile — Opportunity-only</h4>
+        <p>Interests + gaps + scoring signals are <b>not</b> asked at sign-up. They appear only on the first Opportunity Tracker open, are filled <b>once</b>, saved, and editable weekly via "Adjust my matches." Hours never asks them.</p>
+      </div>
+      <div class="card warn">
+        <h4>⚠ Accounts need a backend</h4>
+        <p><b>Now:</b> a local-account stub (identity in the store/localStorage, behind the <code>lib/data/*</code> seam) unblocks the build and acts like an account on one device. <b>Later:</b> swap to real auth (Supabase fits) with zero component changes.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>1 · Hero / Landing</h2>
+      <p class="lead"><b>Job:</b> in five seconds, make a stressed pre-med believe this tool already has everything they need — then get them into an account.</p>
+      <ul>
+        <li><span class="bullet">·</span><span>Living sun (deep-orange core, pale halo, slow breathe) rising behind a word-by-word headline reveal.</span></li>
+        <li><span class="bullet">·</span><span>Headline warm + momentum — working line <b>"Your week, illuminated."</b> Subhead states the promise: five verified-open, hyper-local opportunities every Monday, deadlines included.</span></li>
+        <li><span class="bullet">·</span><span>Three static stat tiles: <b>140+</b> tracked · <b>38</b> verified this week · <b>5</b> hand-picked Monday.</span></li>
+        <li><span class="bullet">·</span><span>Primary CTA <b>"Get Started →"</b> (create account); secondary <b>"Sign in."</b> The two product doors live inside the app after sign-in, not on the public page.</span></li>
+        <li><span class="bullet">·</span><span>Reduced-motion: everything fully visible on first paint; sun always behind text.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>2 · Opportunity Tracker + intake</h2>
+      <p class="lead"><b>Job:</b> turn a profile into five trustworthy picks. The intake is the gate — asked once, tuned weekly.</p>
+      <h3 class="sub">Entry behavior</h3>
+      <ul>
+        <li><span class="bullet">·</span><span><b>No match-profile →</b> run the intake once, save, reveal the five.</span></li>
+        <li><span class="bullet">·</span><span><b>Profile exists →</b> five immediately (built: editorial list, deadline chips, detail drawer, plan-ahead rail).</span></li>
+        <li><span class="bullet">·</span><span><b>Weekly tuning →</b> "Adjust my matches" re-opens the saved intake pre-filled. Never a blank reset, never auto-triggered.</span></li>
+      </ul>
+      <h3 class="sub">The intake — "let's find your five"</h3>
+      <p class="body">One question per step, floating labels, warm copy, under 60 seconds. Interests + gaps get the most care; the rest are quick taps the scorer needs.</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Question</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td class="q">"What should we call you?" <em>(optional)</em></td><td>Personal feel</td></tr>
+            <tr><td>2</td><td class="q">"Where are you in the journey?" — year</td><td>Reach vs. safe</td></tr>
+            <tr><td>3</td><td class="q">"Where can you actually get to?" — Athens / Atlanta / Both</td><td>Geo filter</td></tr>
+            <tr><td>4</td><td class="q">"Do you have a car?"</td><td>Within-region filter</td></tr>
+            <tr><td>5</td><td class="q"><b>"What pulls you? Pick everything that interests you."</b></td><td>Boosts matches</td></tr>
+            <tr><td>6</td><td class="q"><b>"Be honest — where are you thin? This drives your rankings most."</b></td><td>Top scoring signal</td></tr>
+            <tr><td>7</td><td class="q">"How much time in a normal week?"</td><td>Fit filter</td></tr>
+            <tr><td>8</td><td class="q">"Honest read of your profile so far?" — Building / Solid / Strong</td><td>Gates reach programs</td></tr>
+            <tr><td>9</td><td class="q">"Any themes you care about?" <em>(optional)</em></td><td>Theme-match points</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="body">Ends on a warm beat — "Here's your week, [name]." — then the picks animate in. Email not collected (no backend to send it to yet).</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>3 · Hours &amp; Takeaways</h2>
+      <p class="lead"><b>Job:</b> log a shift in 15 seconds, and turn each into one real sentence for an AMCAS activity or interview story. Needs an account, not the match-profile.</p>
+      <h3 class="sub">Format — per-shift log</h3>
+      <p class="body">One entry per shift: the reflection must attach to a specific experience, and AMCAS wants hours totaled by type.</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Field</th><th>Input</th></tr></thead>
+          <tbody>
+            <tr><td>Date</td><td class="q">Picker, defaults today, no future</td></tr>
+            <tr><td>Duration</td><td class="q">Number, 0.5 steps, 0.5–24</td></tr>
+            <tr><td>Activity / site</td><td class="q">Autocompletes from saved opportunities + free text</td></tr>
+            <tr><td>Category</td><td class="q">Clinical · Shadowing · Volunteering · Research · Leadership · Other</td></tr>
+            <tr><td>Takeaway</td><td class="q">Voice or text, prompted — optional but nudged</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 class="sub">Takeaways — the anti-slop reflection engine</h3>
+      <p class="body">A blank box produces slop. Every takeaway is prompted with one specific question that forces a concrete moment. <b>No text-to-speech</b> — the app never speaks; questions are shown tastefully by category, answered by voice (mic → editable transcript) or typing. Short answer gets one gentle nudge, then left alone. Feeds the 15 AMCAS activity entries + "tell me about a time…" interview stories.</p>
+      <div class="qbank">
+        <div class="qgroup">
+          <span class="pill c-clinical">Clinical</span>
+          <div class="qs">
+            <div>"Describe one moment with a patient today. What did you see, and what did it make you feel?"</div>
+            <div>"Was there a moment you didn't know what to do? What happened?"</div>
+            <div>"What did someone on the care team do that you want to remember?"</div>
+          </div>
+        </div>
+        <div class="qgroup">
+          <span class="pill c-shadow">Shadowing</span>
+          <div class="qs">
+            <div>"What decision did the physician make that surprised you — and why did they make it?"</div>
+            <div>"What's one question you'd have asked the doctor if you could?"</div>
+            <div>"What did you notice about how they talked to the patient, not just what they said?"</div>
+          </div>
+        </div>
+        <div class="qgroup">
+          <span class="pill c-vol">Volunteering</span>
+          <div class="qs">
+            <div>"Who did you help today, and what did they actually need?"</div>
+            <div>"What assumption did you walk in with that turned out wrong?"</div>
+            <div>"When did you feel useful today — and when did you feel useless?"</div>
+          </div>
+        </div>
+        <div class="qgroup">
+          <span class="pill c-research">Research</span>
+          <div class="qs">
+            <div>"Explain what you did today to someone outside science, in two sentences."</div>
+            <div>"What went wrong or didn't work — and what will you try next?"</div>
+            <div>"Why does this project matter to a real patient, eventually?"</div>
+          </div>
+        </div>
+        <div class="qgroup">
+          <span class="pill c-lead">Leadership</span>
+          <div class="qs">
+            <div>"What did you decide today that affected someone else?"</div>
+            <div>"Where did you fall short as a leader today, honestly?"</div>
+          </div>
+        </div>
+        <div class="qgroup">
+          <span class="pill c-week">Weekly deeper</span>
+          <div class="qs">
+            <div>"If an interviewer asked, 'tell me about a time this month that tested you,' what would you say?"</div>
+            <div>"What's the story from this month you'd actually want to tell about who you're becoming?"</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Decisions &amp; open items</h2>
+      <ul>
+        <li><span class="bullet">✓</span><span><b>Access</b> — account required first, Hours included <span class="tag ok">resolved</span></span></li>
+        <li><span class="bullet">✓</span><span><b>Voice</b> — voice answers, no TTS; questions shown by category <span class="tag ok">resolved</span></span></li>
+        <li><span class="bullet">✓</span><span><b>Takeaway</b> — optional but nudged <span class="tag ok">resolved</span></span></li>
+        <li><span class="bullet">✓</span><span><b>Intake</b> — full 8–9 steps, once, saved, weekly edit <span class="tag ok">resolved</span></span></li>
+        <li><span class="bullet">·</span><span><b>Category set</b> — Clinical / Shadowing / Volunteering / Research / Leadership / Other <span class="tag open">confirm</span></span></li>
+        <li><span class="bullet">·</span><span><b>Auth provider</b> for real accounts later — Supabase the natural fit <span class="tag open">open</span></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <p><b style="font-family:var(--heading);color:var(--ink)">LOCUS</b> — Section Specs v2 · source of truth: <code>design-references/specs/v2-sections-spec.md</code> · <a href="brief.html">back to developer brief</a></p>
+    </div>
+  </footer>
+</body>
+</html>
